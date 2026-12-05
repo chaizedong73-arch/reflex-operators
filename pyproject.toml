@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reflex-operators"
+version = "0.1.0"
+description = "Composable sub-500ms pre-conscious human reaction operators: generalized stimuli, conditioned reflexes, capability thresholds, automatic social masking, and collision leakage."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
