@@ -134,7 +134,8 @@ class TestReflexOperators(unittest.TestCase):
         try:
             base = f"http://127.0.0.1:{port}"
             html = urllib.request.urlopen(base + "/", timeout=5).read().decode("utf-8")
-            self.assertIn("Reflex Operators", html)
+            self.assertIn("cageCanvas", html)
+            self.assertIn("0.5秒反应力场", html)
 
             boot = json.loads(urllib.request.urlopen(base + "/api/bootstrap", timeout=5).read().decode("utf-8"))
             self.assertTrue(boot["ok"])
