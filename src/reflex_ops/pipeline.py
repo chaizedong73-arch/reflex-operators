@@ -20,8 +20,8 @@ class ReflexPipeline:
     def __init__(self, operators: list[BaseOperator]):
         self.operators = list(operators)
 
-    def run(self, agent: AgentProfile, stimulus: StimulusEvent) -> ReflexTrace:
-        ctx = ReflexContext(agent=agent, stimulus=stimulus)
+    def run(self, agent: AgentProfile, stimulus: StimulusEvent, seed: int | None = 42) -> ReflexTrace:
+        ctx = ReflexContext(agent=agent, stimulus=stimulus, seed=seed)
         for op in self.operators:
             ctx = op(ctx)
 
@@ -41,6 +41,9 @@ class ReflexPipeline:
             post_500ms_residue=ctx.post_500ms_residue,
             next_body=ctx.next_body,
             next_emotion=ctx.next_emotion,
+            trial_rt_ms=ctx.trial_rt_ms,
+            reflex_slip=ctx.reflex_slip,
+            dmc_params=ctx.dmc_params,
         )
 
 

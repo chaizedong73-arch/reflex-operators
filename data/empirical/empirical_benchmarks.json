@@ -1,0 +1,331 @@
+{
+  "ulrich2015_flanker": {
+    "file": "ulrich2015_flanker.csv",
+    "columns": [
+      "Subject",
+      "Comp",
+      "RT",
+      "Error"
+    ],
+    "by_condition": {
+      "comp": {
+        "n_subjects": 16,
+        "n_trials": 2686,
+        "error_rate": 0.0242,
+        "mean_correct_rt_ms": 403.78,
+        "sd_correct_rt_ms": 90.47,
+        "median_correct_rt_ms": 384.73,
+        "vincentized_quantiles_10_30_50_70_90_ms": [
+          330.49,
+          366.92,
+          387.85,
+          419.13,
+          482.73
+        ],
+        "vincentized_caf_5bins_fast_to_slow": [
+          0.9522,
+          0.9678,
+          0.9871,
+          0.9924,
+          0.9797
+        ]
+      },
+      "incomp": {
+        "n_subjects": 16,
+        "n_trials": 2687,
+        "error_rate": 0.0875,
+        "mean_correct_rt_ms": 435.81,
+        "sd_correct_rt_ms": 92.51,
+        "median_correct_rt_ms": 418.12,
+        "vincentized_quantiles_10_30_50_70_90_ms": [
+          348.2,
+          386.8,
+          422.26,
+          458.77,
+          530.69
+        ],
+        "vincentized_caf_5bins_fast_to_slow": [
+          0.7753,
+          0.9036,
+          0.9541,
+          0.9584,
+          0.9723
+        ]
+      }
+    },
+    "delta_plot_ms": [
+      17.71,
+      19.88,
+      34.41,
+      39.64,
+      47.96
+    ]
+  },
+  "ulrich2015_simon": {
+    "file": "ulrich2015_simon.csv",
+    "columns": [
+      "Subject",
+      "Comp",
+      "RT",
+      "Error"
+    ],
+    "by_condition": {
+      "comp": {
+        "n_subjects": 16,
+        "n_trials": 2687,
+        "error_rate": 0.0432,
+        "mean_correct_rt_ms": 401.74,
+        "sd_correct_rt_ms": 104.77,
+        "median_correct_rt_ms": 384.66,
+        "vincentized_quantiles_10_30_50_70_90_ms": [
+          318.98,
+          355.5,
+          381.56,
+          413.92,
+          503.6
+        ],
+        "vincentized_caf_5bins_fast_to_slow": [
+          0.965,
+          0.9621,
+          0.9577,
+          0.9415,
+          0.9576
+        ]
+      },
+      "incomp": {
+        "n_subjects": 16,
+        "n_trials": 2687,
+        "error_rate": 0.0774,
+        "mean_correct_rt_ms": 422.34,
+        "sd_correct_rt_ms": 94.64,
+        "median_correct_rt_ms": 401.42,
+        "vincentized_quantiles_10_30_50_70_90_ms": [
+          345.06,
+          379.5,
+          407.66,
+          443.08,
+          510.89
+        ],
+        "vincentized_caf_5bins_fast_to_slow": [
+          0.7569,
+          0.9111,
+          0.9779,
+          0.9792,
+          0.989
+        ]
+      }
+    },
+    "delta_plot_ms": [
+      26.08,
+      24.0,
+      26.1,
+      29.16,
+      7.29
+    ]
+  },
+  "hedge2018_study1_summary": {
+    "file": "hedge2018_study1.csv",
+    "n_subjects": 47,
+    "metrics": {
+      "Session1_Flanker_congruent_RT": {
+        "n": 47,
+        "mean": 421.62,
+        "sd": 46.5
+      },
+      "Session1_Flanker_incongruent_RT": {
+        "n": 47,
+        "mean": 467.16,
+        "sd": 55.44
+      },
+      "Session1_Flanker_RTcost": {
+        "n": 47,
+        "mean": 45.54,
+        "sd": 21.38
+      },
+      "Session1_Flanker_congruent_%correct": {
+        "n": 47,
+        "mean": 94.36,
+        "sd": 5.94
+      },
+      "Session1_Flanker_incongruent_%correct": {
+        "n": 47,
+        "mean": 85.21,
+        "sd": 8.34
+      },
+      "Session1_Stroop_congruent_RT": {
+        "n": 47,
+        "mean": 610.58,
+        "sd": 73.49
+      },
+      "Session1_Stroop_incongruent_RT": {
+        "n": 47,
+        "mean": 688.57,
+        "sd": 90.26
+      },
+      "Session1_Stroop_RTcost": {
+        "n": 47,
+        "mean": 77.99,
+        "sd": 38.49
+      },
+      "Session1_GNG_gotrials_RT": {
+        "n": 47,
+        "mean": 422.88,
+        "sd": 56.42
+      },
+      "Session1_GNG_gotrials_%correct": {
+        "n": 47,
+        "mean": 99.04,
+        "sd": 1.84
+      },
+      "Session1_GNG_nogotrials_%correct": {
+        "n": 47,
+        "mean": 80.7,
+        "sd": 10.73
+      },
+      "Session1_StopSignal_SSRTMEAN": {
+        "n": 47,
+        "mean": 261.46,
+        "sd": 51.02
+      },
+      "Session1_StopSignal_GoRT": {
+        "n": 47,
+        "mean": 510.25,
+        "sd": 164.68
+      },
+      "Session1_StopSignal_%Failedstop": {
+        "n": 47,
+        "mean": 53.33,
+        "sd": 10.72
+      }
+    }
+  },
+  "hedge2018_study2_summary": {
+    "file": "hedge2018_study2.csv",
+    "n_subjects": 60,
+    "metrics": {
+      "Session1_Flanker_congruent_RT": {
+        "n": 60,
+        "mean": 415.35,
+        "sd": 50.73
+      },
+      "Session1_Flanker_incongruent_RT": {
+        "n": 60,
+        "mean": 458.57,
+        "sd": 65.76
+      },
+      "Session1_Flanker_RTcost": {
+        "n": 60,
+        "mean": 43.22,
+        "sd": 25.4
+      },
+      "Session1_Flanker_congruent_%correct": {
+        "n": 60,
+        "mean": 94.4,
+        "sd": 8.35
+      },
+      "Session1_Flanker_incongruent_%correct": {
+        "n": 60,
+        "mean": 85.8,
+        "sd": 10.59
+      },
+      "Session1_Stroop_congruent_RT": {
+        "n": 60,
+        "mean": 603.42,
+        "sd": 71.62
+      },
+      "Session1_Stroop_incongruent_RT": {
+        "n": 60,
+        "mean": 691.07,
+        "sd": 101.6
+      },
+      "Session1_Stroop_RTcost": {
+        "n": 60,
+        "mean": 87.66,
+        "sd": 55.52
+      },
+      "Session1_GNG_gotrials_RT": {
+        "n": 60,
+        "mean": 421.99,
+        "sd": 53.66
+      },
+      "Session1_GNG_gotrials_%correct": {
+        "n": 60,
+        "mean": 97.94,
+        "sd": 5.36
+      },
+      "Session1_GNG_nogotrials_%correct": {
+        "n": 60,
+        "mean": 78.94,
+        "sd": 12.89
+      },
+      "Session1_StopSignal_SSRTMEAN": {
+        "n": 60,
+        "mean": 246.07,
+        "sd": 136.73
+      },
+      "Session1_StopSignal_GoRT": {
+        "n": 60,
+        "mean": 500.44,
+        "sd": 124.31
+      },
+      "Session1_StopSignal_%Failedstop": {
+        "n": 60,
+        "mean": 53.34,
+        "sd": 9.87
+      }
+    }
+  },
+  "hedge2018_study1_raw_flanker_10subj": {
+    "folder": "Study1-Flanker",
+    "files_sampled": 10,
+    "by_condition": {
+      "congruent": {
+        "n_trials": 2398,
+        "error_rate": 0.0505,
+        "mean_correct_rt_ms": 450.88,
+        "sd_correct_rt_ms": 155.03,
+        "rt_quantiles_10_30_50_70_90_ms": [
+          320.35,
+          377.29,
+          419.44,
+          468.44,
+          591.79
+        ],
+        "caf_5bins_fast_to_slow": [
+          0.8333,
+          0.9603,
+          0.9771,
+          0.9875,
+          0.9896
+        ]
+      },
+      "incongruent": {
+        "n_trials": 2394,
+        "error_rate": 0.1207,
+        "mean_correct_rt_ms": 484.88,
+        "sd_correct_rt_ms": 162.31,
+        "rt_quantiles_10_30_50_70_90_ms": [
+          325.54,
+          403.77,
+          457.96,
+          516.23,
+          652.57
+        ],
+        "caf_5bins_fast_to_slow": [
+          0.6994,
+          0.8372,
+          0.9268,
+          0.9603,
+          0.9729
+        ]
+      }
+    },
+    "delta_plot_ms": [
+      5.19,
+      26.48,
+      38.52,
+      47.79,
+      60.78
+    ]
+  }
+}

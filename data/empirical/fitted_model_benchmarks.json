@@ -1,0 +1,296 @@
+{
+  "ulrich2015_flanker": {
+    "fitted_params": {
+      "amp": 10.5,
+      "tau_ms": 101.0,
+      "shape_a": 2.0,
+      "drift_c": 0.54,
+      "drift_sd": 0.02,
+      "boundary": 62.0,
+      "sigma": 4.3,
+      "t_nd_mean": 295.0,
+      "t_nd_sd": 19.5,
+      "x0_bias": 0.0,
+      "x0_jitter": 27.0,
+      "early_ctrl_ratio": 0.64,
+      "mask_ramp_ms": 55.0,
+      "late_boost": 0.0,
+      "late_onset_ms": 260.0
+    },
+    "evaluation": {
+      "loss": 26.03,
+      "dmc_weighted_rmse_ms": 21.97,
+      "rt_quantile_rmse_ms": 15.65,
+      "caf_rmse": 0.0179,
+      "delta_plot_rmse_ms": 9.25,
+      "obs_mean_rt_ms": [
+        403.78,
+        435.81
+      ],
+      "sim_mean_rt_ms": [
+        407.47,
+        435.78
+      ],
+      "obs_error_rate": [
+        0.0242,
+        0.0875
+      ],
+      "sim_error_rate": [
+        0.031,
+        0.084
+      ],
+      "obs_quantiles_comp": [
+        330.49,
+        366.92,
+        387.85,
+        419.13,
+        482.73
+      ],
+      "sim_quantiles_comp": [
+        323.49,
+        355.24,
+        385.65,
+        428.68,
+        522.86
+      ],
+      "obs_quantiles_incomp": [
+        348.2,
+        386.8,
+        422.26,
+        458.77,
+        530.69
+      ],
+      "sim_quantiles_incomp": [
+        340.8,
+        381.86,
+        419.66,
+        463.94,
+        551.78
+      ],
+      "obs_caf_incomp": [
+        0.7753,
+        0.9036,
+        0.9541,
+        0.9584,
+        0.9723
+      ],
+      "sim_caf_incomp": [
+        0.8063,
+        0.8875,
+        0.9337,
+        0.9688,
+        0.9838
+      ],
+      "obs_delta_ms": [
+        17.71,
+        19.88,
+        34.41,
+        39.64,
+        47.96
+      ],
+      "sim_delta_ms": [
+        17.31,
+        26.62,
+        34.01,
+        35.26,
+        28.92
+      ]
+    }
+  },
+  "ulrich2015_simon": {
+    "fitted_params": {
+      "amp": 13.5,
+      "tau_ms": 32.0,
+      "shape_a": 2.0,
+      "drift_c": 0.47,
+      "drift_sd": 0.1,
+      "boundary": 60.0,
+      "sigma": 4.2,
+      "t_nd_mean": 280.0,
+      "t_nd_sd": 29.5,
+      "x0_bias": 0.0,
+      "x0_jitter": 18.0,
+      "early_ctrl_ratio": 0.87,
+      "mask_ramp_ms": 85.0,
+      "late_boost": 0.0,
+      "late_onset_ms": 260.0
+    },
+    "evaluation": {
+      "loss": 31.221,
+      "dmc_weighted_rmse_ms": 29.24,
+      "rt_quantile_rmse_ms": 19.39,
+      "caf_rmse": 0.0244,
+      "delta_plot_rmse_ms": 4.97,
+      "obs_mean_rt_ms": [
+        401.74,
+        422.34
+      ],
+      "sim_mean_rt_ms": [
+        398.54,
+        423.1
+      ],
+      "obs_error_rate": [
+        0.0432,
+        0.0774
+      ],
+      "sim_error_rate": [
+        0.044,
+        0.0752
+      ],
+      "obs_quantiles_comp": [
+        318.98,
+        355.5,
+        381.56,
+        413.92,
+        503.6
+      ],
+      "sim_quantiles_comp": [
+        297.6,
+        336.52,
+        372.92,
+        427.91,
+        534.45
+      ],
+      "obs_quantiles_incomp": [
+        345.06,
+        379.5,
+        407.66,
+        443.08,
+        510.89
+      ],
+      "sim_quantiles_incomp": [
+        326.71,
+        366.35,
+        400.3,
+        448.62,
+        544.44
+      ],
+      "obs_caf_incomp": [
+        0.7569,
+        0.9111,
+        0.9779,
+        0.9792,
+        0.989
+      ],
+      "sim_caf_incomp": [
+        0.8163,
+        0.9263,
+        0.9712,
+        0.9537,
+        0.9563
+      ],
+      "obs_delta_ms": [
+        26.08,
+        24.0,
+        26.1,
+        29.16,
+        7.29
+      ],
+      "sim_delta_ms": [
+        29.11,
+        29.83,
+        27.38,
+        20.71,
+        9.99
+      ]
+    }
+  },
+  "hedge2018_study1_raw_flanker_10subj": {
+    "fitted_params": {
+      "amp": 16.0,
+      "tau_ms": 109.0,
+      "shape_a": 2.0,
+      "drift_c": 0.51,
+      "drift_sd": 0.06,
+      "boundary": 73.0,
+      "sigma": 5.2,
+      "t_nd_mean": 310.0,
+      "t_nd_sd": 52.0,
+      "x0_bias": 0.0,
+      "x0_jitter": 19.0,
+      "early_ctrl_ratio": 0.75,
+      "mask_ramp_ms": 125.0,
+      "late_boost": 0.0,
+      "late_onset_ms": 260.0
+    },
+    "evaluation": {
+      "loss": 70.117,
+      "dmc_weighted_rmse_ms": 65.07,
+      "rt_quantile_rmse_ms": 11.65,
+      "caf_rmse": 0.0609,
+      "delta_plot_rmse_ms": 13.86,
+      "obs_mean_rt_ms": [
+        450.88,
+        484.88
+      ],
+      "sim_mean_rt_ms": [
+        438.18,
+        475.79
+      ],
+      "obs_error_rate": [
+        0.0505,
+        0.1207
+      ],
+      "sim_error_rate": [
+        0.051,
+        0.1227
+      ],
+      "obs_quantiles_comp": [
+        320.35,
+        377.29,
+        419.44,
+        468.44,
+        591.79
+      ],
+      "sim_quantiles_comp": [
+        318.53,
+        373.52,
+        418.54,
+        471.32,
+        582.6
+      ],
+      "obs_quantiles_incomp": [
+        325.54,
+        403.77,
+        457.96,
+        516.23,
+        652.57
+      ],
+      "sim_quantiles_incomp": [
+        347.51,
+        407.88,
+        459.18,
+        517.79,
+        625.32
+      ],
+      "obs_caf_incomp": [
+        0.6994,
+        0.8372,
+        0.9268,
+        0.9603,
+        0.9729
+      ],
+      "sim_caf_incomp": [
+        0.79,
+        0.8375,
+        0.8788,
+        0.93,
+        0.95
+      ],
+      "obs_delta_ms": [
+        5.19,
+        26.48,
+        38.52,
+        47.79,
+        60.78
+      ],
+      "sim_delta_ms": [
+        28.98,
+        34.36,
+        40.64,
+        46.47,
+        42.72
+      ]
+    }
+  }
+}

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from copy import deepcopy
+import random
 
+from .dynamics import DMCParams, simulate_trial
 from .models import ConditionedArc, ReflexContext, ReflexPulse, clamp01
 
 
@@ -310,6 +312,39 @@ class AutoMaskSuppressionOperator(BaseOperator):
         effective_surge = clamp01(ctx.raw_surge - ctx.stabilization_pull * 0.32)
         ctx.collision_intensity = clamp01(min(effective_surge, supp_force) * 1.15)
         ctx.surface_disturbance = clamp01(effective_surge * (1.0 - supp_force * 0.82))
+
+        # Calibrated stochastic pulse-diffusion sample (Ulrich 2015 DMC + Hedge 2018 SSRT)
+        top_arc = max(ctx.arc_activations, key=lambda pair: pair[1])[0] if ctx.arc_activations else None
+        tau_ms = top_arc.pulse_tau_ms if top_arc else 79.0
+        x0_bias = -12.0 * clamp01(ctx.agent.emotion.dread + ctx.agent.emotion.irritability)
+        dmc = DMCParams(
+            amp=round(6.0 + effective_surge * 14.0, 2),
+            tau_ms=tau_ms,
+            drift_c=round(0.40 + supp_force * 0.20, 3),
+            boundary=57.5,
+            sigma=4.1,
+            t_nd_mean=295.0,
+            t_nd_sd=24.0,
+            x0_bias=round(x0_bias, 2),
+            early_ctrl_ratio=mask.early_ctrl_ratio,
+            mask_ramp_ms=mask.mask_ramp_ms,
+            late_boost=round(ctx.stabilization_pull * 0.14, 3),
+            late_onset_ms=mask.inhibition_onset_ms,
+        )
+        rng = random.Random(ctx.seed) if ctx.seed is not None else random.Random()
+        rt_ms, slip_err = simulate_trial(dmc, congruent=(effective_surge < 0.15), rng=rng)
+        ctx.trial_rt_ms = round(rt_ms, 2)
+        ctx.reflex_slip = bool(slip_err == 1)
+        ctx.dmc_params = {
+            "amp": dmc.amp,
+            "tau_ms": dmc.tau_ms,
+            "drift_c": dmc.drift_c,
+            "boundary": dmc.boundary,
+            "x0_bias": dmc.x0_bias,
+            "late_onset_ms": dmc.late_onset_ms,
+        }
+        if ctx.reflex_slip:
+            ctx.surface_disturbance = clamp01(max(ctx.surface_disturbance, 0.55))
 
         # Determine leaked micro-glitches proportional to collision intensity
         leak_count = 0

@@ -1,5 +1,6 @@
 """Composable sub-500ms pre-conscious human reaction operators."""
 
+from .dynamics import DMCParams, automatic_pulse, simulate_condition_batch, simulate_trial
 from .models import (
     AgentProfile,
     BodyState,
@@ -33,6 +34,7 @@ __all__ = [
     "CapabilityThresholdOperator",
     "ConditionedArc",
     "ConsciousResidueProjector",
+    "DMCParams",
     "EmotionReflexCollisionOperator",
     "EmotionState",
     "GeneralizedStimulusOperator",
@@ -43,6 +45,9 @@ __all__ = [
     "ReflexTrace",
     "SomaticIgnitionOperator",
     "StimulusEvent",
+    "automatic_pulse",
     "build_default_pipeline",
+    "simulate_condition_batch",
+    "simulate_trial",
     "trace_to_prompt_directives",
 ]

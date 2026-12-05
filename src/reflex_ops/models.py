@@ -53,6 +53,7 @@ class ConditionedArc:
     base_threshold: float = 0.35          # lower = easier to fire
     emotion_channel: str = "vigilance"    # vigilance | dread | irritability
     reflex_gain: float = 0.85             # strength of surge when triggered
+    pulse_tau_ms: float = 79.0            # automatic pulse timescale (38ms transient vs 79-140ms sustained)
     somatic_tags: list[str] = field(default_factory=lambda: ["呼吸一窒", "肩颈骤紧"])
     awareness_leak_prob: float = 0.22     # how likely conscious awareness notices it
     vague_intuition: str = "莫名心里咯噔一下"
@@ -60,11 +61,14 @@ class ConditionedArc:
 
 @dataclass
 class MaskReflex:
-    """Automatic social-suppression conditioned reflex (200~480ms)."""
+    """Automatic social-suppression conditioned reflex (calibrated to SSRT ~246-261ms)."""
 
     name: str = "社交自保压制"
     suppression_gain: float = 0.78        # 0=transparent, 1=iron poker face
     social_sensitivity: float = 0.8       # scales suppression when observed
+    inhibition_onset_ms: float = 255.0    # empirical SSRT onset (Hedge et al., 2018)
+    early_ctrl_ratio: float = 0.72        # initial control ratio before ramp completes
+    mask_ramp_ms: float = 80.0            # suppression ramp timescale (Ulrich 2015 CAF fit)
     mask_style: str = "keep_talking_smoothly"
     surface_action_hint: str = "顺着话头照常接话，脸上挂着惯常的礼貌弧度"
     leakage_channels: list[str] = field(
@@ -134,6 +138,9 @@ class ReflexTrace:
     post_500ms_residue: str
     next_body: BodyState
     next_emotion: EmotionState
+    trial_rt_ms: float | None = None
+    reflex_slip: bool = False
+    dmc_params: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -145,6 +152,9 @@ class ReflexTrace:
             "surface_disturbance": round(self.surface_disturbance, 3),
             "collision_intensity": round(self.collision_intensity, 3),
             "attention_narrowing": round(self.attention_narrowing, 3),
+            "trial_rt_ms": round(self.trial_rt_ms, 2) if self.trial_rt_ms is not None else None,
+            "reflex_slip": self.reflex_slip,
+            "dmc_params": self.dmc_params,
             "micro_leakages": self.micro_leakages,
             "surface_behavior": self.surface_behavior,
             "conscious_awareness": round(self.conscious_awareness, 3),
@@ -186,6 +196,10 @@ class ReflexContext:
     surface_behavior: str = ""
     conscious_awareness: float = 0.0
     post_500ms_residue: str = ""
+    trial_rt_ms: float | None = None
+    reflex_slip: bool = False
+    dmc_params: dict[str, Any] = field(default_factory=dict)
+    seed: int | None = 42
 
     # Evolved state
     next_body: BodyState = field(default_factory=BodyState)

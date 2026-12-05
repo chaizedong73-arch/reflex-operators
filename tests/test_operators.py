@@ -11,7 +11,12 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from reflex_ops import build_default_pipeline, trace_to_prompt_directives  # noqa: E402
+from reflex_ops import (  # noqa: E402
+    DMCParams,
+    build_default_pipeline,
+    simulate_condition_batch,
+    trace_to_prompt_directives,
+)
 from reflex_ops.models import StimulusEvent  # noqa: E402
 from reflex_ops.scenarios import (  # noqa: E402
     make_capability_split_agents,
@@ -89,6 +94,28 @@ class TestReflexOperators(unittest.TestCase):
         self.assertIn("潜意识反射结算", directives)
         self.assertIn("不可控微泄露", directives)
         self.assertIn("500ms 终点表层余味", directives)
+
+    def test_empirical_dmc_delta_plot_directions_and_fast_caf_dip(self) -> None:
+        # Flanker-like sustained pulse (tau=79ms) -> positive-going delta plot (Q90 > Q10)
+        flanker_p = DMCParams(amp=11.0, tau_ms=79.0, drift_c=0.54, boundary=57.0, sigma=4.0, t_nd_mean=300.0, t_nd_sd=19.5, early_ctrl_ratio=0.72, mask_ramp_ms=65.0)
+        flanker_sim = simulate_condition_batch(flanker_p, n_trials_per_cond=1200, seed=7)
+        self.assertGreater(flanker_sim["delta_plot_ms"][-1], flanker_sim["delta_plot_ms"][0])
+        caf_f = flanker_sim["by_condition"]["incomp"]["caf_5bins_fast_to_slow"]
+        self.assertLess(caf_f[0], caf_f[-1])
+
+        # Simon-like fast-decaying pulse (tau=38ms) -> negative-going delta plot tail (Q90 < Q30)
+        simon_p = DMCParams(amp=15.2, tau_ms=38.0, drift_c=0.54, boundary=58.0, sigma=4.2, t_nd_mean=290.0, t_nd_sd=23.5, early_ctrl_ratio=0.78, mask_ramp_ms=95.0)
+        simon_sim = simulate_condition_batch(simon_p, n_trials_per_cond=1200, seed=7)
+        self.assertLess(simon_sim["delta_plot_ms"][-1], simon_sim["delta_plot_ms"][1])
+        caf_s = simon_sim["by_condition"]["incomp"]["caf_5bins_fast_to_slow"]
+        self.assertLess(caf_s[0], caf_s[-1])
+
+    def test_pipeline_populates_calibrated_trial_rt_and_dmc_params(self) -> None:
+        agent, _, break_ev = make_gynophobic_speaker_scenario()
+        trace = self.pipe.run(agent, break_ev, seed=123)
+        self.assertIsNotNone(trace.trial_rt_ms)
+        self.assertGreater(trace.trial_rt_ms, 200.0)
+        self.assertEqual(trace.dmc_params.get("late_onset_ms"), 255.0)
 
 
 if __name__ == "__main__":

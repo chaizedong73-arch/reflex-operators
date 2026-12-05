@@ -76,6 +76,30 @@ python -m unittest discover -s tests -v
 
 ---
 
+## 实证数据集校准与外部 AI 客观核验
+
+本仓库已在 [data/empirical/](data/empirical/) 收录公开同行评议数据集，并完成「**提取数据 → 无预设外部 AI 核验（秘塔 AI / Perplexity / OpenAlex）→ 算子动力学修正 → 再复核**」闭环：
+
+1. **Ulrich et al. (2015) Flanker & Simon**（16 被试，各 5,373 / 5,374 试次，源自 `igmmgi/pydmc`）：
+   - 抑制潜伏与脉冲动力学模块 `src/reflex_ops/dynamics.py` 复现了 Flanker 正向 Delta Plot 与 Simon 负向尾端 Delta Plot，以及最快反应时分位档的 CAF 跌落（~76%–78% 回升至 ~97%–99%）。
+   - 引入起点随机变异 `x0_jitter` 与试次漂移变异 `drift_sd` 后，Flanker 错误率 `[0.0310, 0.0840]` 贴近实测 `[0.0242, 0.0875]`（`CAF RMSE = 0.0179`）；Simon 错误率 `[0.0440, 0.0752]` 贴近实测 `[0.0432, 0.0774]`（`Delta RMSE = 4.97 ms`）。
+2. **Hedge et al. (2018) 跨任务数据集**（Study 1: 47 人 / Study 2: 60 人及原始逐试次切片，源自 `PerceptionAndCognitionLab/ctx-reliability`）：
+   - `AutoMaskSuppressionOperator` 的抑制起始阈值（`255 ms`）直接对齐实测 Stop-Signal `SSRT`（Study 1 `261.46 ms` / Study 2 `246.07 ms`）。
+3. **诚实边界与未粉饰局限**：见 [docs/empirical-validation-report.md](docs/empirical-validation-report.md) 与 [docs/external_audit_prompts.md](docs/external_audit_prompts.md)。
+
+```bash
+# 重新提取实证基准统计
+python scripts/analyze_datasets.py
+
+# 跑三组数据集的参数拟合与评估
+python scripts/fit_and_eval.py
+
+# 跑抑制爬坡消融与参数恢复检验
+python scripts/ablation_and_recovery.py
+```
+
+---
+
 ## 目录结构
 
 ```text
@@ -83,8 +107,17 @@ reflex-operators/
 ├─ pyproject.toml
 ├─ README.md
 ├─ demo.py                          # CLI 演示入口
+├─ data/empirical/                  # Ulrich 2015 / Hedge 2018 / Lakens 实证数据与基准 JSON
+├─ docs/
+│  ├─ empirical-validation-report.md
+│  └─ external_audit_prompts.md     # 外部 AI 无误导提示词全记录
+├─ scripts/
+│  ├─ analyze_datasets.py
+│  ├─ fit_and_eval.py
+│  └─ ablation_and_recovery.py
 ├─ src/reflex_ops/
 │  ├─ __init__.py
+│  ├─ dynamics.py                   # 毫秒级叠加脉冲-扩散动力学（Ulrich DMC + SSRT）
 │  ├─ models.py                     # 躯体/情绪/双轨能力/条件反射弧/面具/Trace 模型
 │  ├─ operators.py                  # 6 个可组合 <=500ms 反应算子
 │  ├─ pipeline.py                   # ReflexPipeline 编排器

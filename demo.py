@@ -31,6 +31,7 @@ def _print_trace(title: str, trace, show_directives: bool = False) -> None:
         f"注意窄化={trace.attention_narrowing:.2f} | "
         f"外显扰动={trace.surface_disturbance:.2f} | "
         f"压制对撞={trace.collision_intensity:.2f}"
+        + (f" | 单次采样RT={trace.trial_rt_ms:.1f}ms (失控滑脱={trace.reflex_slip})" if trace.trial_rt_ms else "")
     )
     print(f"外显行为: {trace.surface_behavior}")
     print(f"不可控微泄露: {trace.micro_leakages or ['无']}")
