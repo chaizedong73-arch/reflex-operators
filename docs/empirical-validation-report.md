@@ -1,7 +1,7 @@
 # 实证数据集校准与外部 AI 客观核验报告
 
-> **仓库**：`reflex-operators`｜**代码**：[dynamics.py](file:///C:/Users/chaizedong/repos/reflex-operators/src/reflex_ops/dynamics.py)、[operators.py](file:///C:/Users/chaizedong/repos/reflex-operators/src/reflex_ops/operators.py)  
-> **脚本**：[analyze_datasets.py](file:///C:/Users/chaizedong/repos/reflex-operators/scripts/analyze_datasets.py)、[fit_and_eval.py](file:///C:/Users/chaizedong/repos/reflex-operators/scripts/fit_and_eval.py)、[ablation_and_recovery.py](file:///C:/Users/chaizedong/repos/reflex-operators/scripts/ablation_and_recovery.py)
+> **仓库**：`reflex-operators`｜**代码**：[dynamics.py](../src/reflex_ops/dynamics.py)、[operators.py](../src/reflex_ops/operators.py)  
+> **脚本**：[analyze_datasets.py](../scripts/analyze_datasets.py)、[fit_and_eval.py](../scripts/fit_and_eval.py)、[ablation_and_recovery.py](../scripts/ablation_and_recovery.py)
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 二、外部 AI 两轮客观核验与算子迭代闭环
 
-> 所有提示词记录见 [external_audit_prompts.md](file:///C:/Users/chaizedong/repos/reflex-operators/docs/external_audit_prompts.md)（严格零预设、主动给出完整误差指标）。
+> 所有提示词记录见 [external_audit_prompts.md](./external_audit_prompts.md)（严格零预设、主动给出完整误差指标）。
 
 ### 轮次 1：Stage 1 理论与数据集核验（秘塔 AI 学术模式）
 - 秘塔 AI（16 源 + 37 源）独立确认了 Simon（~30ms 峰值、负向 Delta）与 Flanker（~90–120ms 峰值、正向 Delta）的时间差机制、CAF 最快分位跌至 ~70% 的规律，以及 Hedge (2018) 跨任务中 UPPS 自陈量表与行为指标微弱/零相关的信度悖论。
