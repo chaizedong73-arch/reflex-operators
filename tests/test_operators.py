@@ -117,6 +117,52 @@ class TestReflexOperators(unittest.TestCase):
         self.assertGreater(trace.trial_rt_ms, 200.0)
         self.assertEqual(trace.dmc_params.get("late_onset_ms"), 255.0)
 
+    def test_web_server_http_endpoints(self) -> None:
+        import json
+        import threading
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        import web_server  # noqa: E402
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), web_server.ReflexHandler)
+        port = srv.server_address[1]
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            base = f"http://127.0.0.1:{port}"
+            html = urllib.request.urlopen(base + "/", timeout=5).read().decode("utf-8")
+            self.assertIn("Reflex Operators", html)
+
+            boot = json.loads(urllib.request.urlopen(base + "/api/bootstrap", timeout=5).read().decode("utf-8"))
+            self.assertTrue(boot["ok"])
+            self.assertGreaterEqual(len(boot["presets"]), 6)
+
+            req_run = urllib.request.Request(
+                base + "/api/run",
+                data=json.dumps(boot["presets"][1]["params"]).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            run_res = json.loads(urllib.request.urlopen(req_run, timeout=5).read().decode("utf-8"))
+            self.assertTrue(run_res["ok"])
+            self.assertIn("directives", run_res)
+
+            req_batch = urllib.request.Request(
+                base + "/api/batch",
+                data=json.dumps({"dataset": "ulrich2015_flanker", "n_trials": 300, "seed": 7}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            batch_res = json.loads(urllib.request.urlopen(req_batch, timeout=10).read().decode("utf-8"))
+            self.assertTrue(batch_res["ok"])
+            self.assertIn("dmc_weighted_rmse_ms", batch_res["evaluation"])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reflex Operators · 0-500ms 潜意识反射算子测试台</title>
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1 class="brand-title">Reflex Operators</h1>
+        <span class="brand-sub">0–500ms Pre-Conscious Pipeline · Empirical Calibration</span>
+      </div>
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn is-active" data-tab="sandbox">单次 0–500ms 反射沙盘</button>
+        <button class="tab-btn" data-tab="empirical">实证数据集曲线校准</button>
+      </div>
+      <div class="status-pill" id="serverStatus">连接本地 Python 引擎中...</div>
+    </header>
+
+    <!-- Tab 1: Single Trial Reflex Sandbox -->
+    <section class="view-panel is-active" id="tab-sandbox">
+      <div class="workbench-grid">
+        <aside class="card">
+          <div class="card-head">
+            <h2 class="card-title">场景预设与参数</h2>
+            <button class="btn" id="btnResample">重新采样</button>
+          </div>
+
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="control-group">
+            <p class="group-label">刺激与时间窗</p>
+            <div style="margin-bottom: 10px;">
+              <input class="text-input" id="inpStimLabel" type="text" value="" />
+            </div>
+            <div class="slider-row">
+              <label for="slWindow">可用响应窗口 (ms)</label>
+              <span class="slider-val" id="valWindow">500</span>
+              <input id="slWindow" type="range" min="80" max="500" step="10" value="500" />
+            </div>
+            <div class="slider-row">
+              <label for="slCue">泛化线索匹配度</label>
+              <span class="slider-val" id="valCue">0.86</span>
+              <input id="slCue" type="range" min="0" max="1" step="0.02" value="0.86" />
+            </div>
+            <div class="slider-row">
+              <label for="slPredErr">预期违背强度</label>
+              <span class="slider-val" id="valPredErr">0.88</span>
+              <input id="slPredErr" type="range" min="0" max="1" step="0.02" value="0.88" />
+            </div>
+            <div class="slider-row">
+              <label for="slSocial">社交暴露压力</label>
+              <span class="slider-val" id="valSocial">0.85</span>
+              <input id="slSocial" type="range" min="0" max="1" step="0.02" value="0.85" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">能力双轨与生理状态</p>
+            <div class="slider-row">
+              <label for="slEmbodied">肌肉级内化实力 (0ms生效)</label>
+              <span class="slider-val" id="valEmbodied">0.25</span>
+              <input id="slEmbodied" type="range" min="0" max="1" step="0.02" value="0.25" />
+            </div>
+            <div class="slider-row">
+              <label for="slLeverage">外在底牌/资源 (320ms滞后)</label>
+              <span class="slider-val" id="valLeverage">0.10</span>
+              <input id="slLeverage" type="range" min="0" max="1" step="0.02" value="0.10" />
+            </div>
+            <div class="slider-row">
+              <label for="slInternalized">底牌内化程度</label>
+              <span class="slider-val" id="valInternalized">0.20</span>
+              <input id="slInternalized" type="range" min="0" max="1" step="0.02" value="0.20" />
+            </div>
+            <div class="slider-row">
+              <label for="slEnergy">精力储备</label>
+              <span class="slider-val" id="valEnergy">0.82</span>
+              <input id="slEnergy" type="range" min="0.1" max="1" step="0.02" value="0.82" />
+            </div>
+            <div class="slider-row">
+              <label for="slPain">躯体痛感</label>
+              <span class="slider-val" id="valPain">0.00</span>
+              <input id="slPain" type="range" min="0" max="1" step="0.02" value="0.00" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">前序情绪与压制面具</p>
+            <div class="slider-row">
+              <label for="slDread">前序恐惧底噪</label>
+              <span class="slider-val" id="valDread">0.08</span>
+              <input id="slDread" type="range" min="0" max="1" step="0.02" value="0.08" />
+            </div>
+            <div class="slider-row">
+              <label for="slIrrit">前序烦躁底噪</label>
+              <span class="slider-val" id="valIrrit">0.05</span>
+              <input id="slIrrit" type="range" min="0" max="1" step="0.02" value="0.05" />
+            </div>
+            <div class="slider-row">
+              <label for="slSupp">自动社交压制增益</label>
+              <span class="slider-val" id="valSupp">0.86</span>
+              <input id="slSupp" type="range" min="0" max="1" step="0.02" value="0.86" />
+            </div>
+            <div class="slider-row">
+              <label for="slTau">反射脉冲衰减 Tau (ms)</label>
+              <span class="slider-val" id="valTau">79</span>
+              <input id="slTau" type="range" min="20" max="160" step="2" value="79" />
+            </div>
+          </div>
+        </aside>
+
+        <main class="stage-stack">
+          <div class="kpi-grid">
+            <div class="kpi-card" id="kpiSurgeCard">
+              <div class="kpi-label">内部瞬时涌浪</div>
+              <div class="kpi-value" id="kpiSurge">--</div>
+              <div class="kpi-note" id="kpiArcs">触发弧：--</div>
+            </div>
+            <div class="kpi-card" id="kpiSurfCard">
+              <div class="kpi-label">外显扰动度</div>
+              <div class="kpi-value" id="kpiSurface">--</div>
+              <div class="kpi-note" id="kpiHr">心率：--</div>
+            </div>
+            <div class="kpi-card" id="kpiCollCard">
+              <div class="kpi-label">压制对撞强度</div>
+              <div class="kpi-value" id="kpiCollision">--</div>
+              <div class="kpi-note" id="kpiNarrow">注意窄化：--</div>
+            </div>
+            <div class="kpi-card" id="kpiRtCard">
+              <div class="kpi-label">采样决策 RT (DMC)</div>
+              <div class="kpi-value" id="kpiRt">--</div>
+              <div class="kpi-note" id="kpiSlip">边界状态：--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">0–500ms 潜意识脉冲时间轴</h2>
+              <span class="muted" id="timelineMeta">SSRT 抑制起始：255ms</span>
+            </div>
+            <svg class="timeline-svg" id="timelineSvg" viewBox="0 0 800 110"></svg>
+            <div class="pulse-list" id="pulseList"></div>
+          </div>
+
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">表面表现与微泄露</h2>
+                <span class="muted">260–470ms 自动压制结算</span>
+              </div>
+              <p id="outSurfaceBehavior" style="margin:0 0 8px;"></p>
+              <div class="badge-list" id="outLeakages"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">500ms 意识残余投影</h2>
+                <span class="muted" id="outAwareness">觉察度：--</span>
+              </div>
+              <p id="outResidue" style="margin:0 0 8px;"></p>
+              <div class="badge-list" id="outTriggered"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">下游 LLM 非元认知约束指令</h2>
+              <button class="btn" id="btnCopyDir">复制指令</button>
+            </div>
+            <pre class="code-box" id="outDirectives"></pre>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- Tab 2: Empirical Benchmark Lab -->
+    <section class="view-panel" id="tab-empirical">
+      <div class="workbench-grid">
+        <aside class="card">
+          <div class="card-head">
+            <h2 class="card-title">实证数据集与 DMC 参数</h2>
+          </div>
+          <div style="margin-bottom: 12px;">
+            <select class="select-input" id="selDataset">
+              <option value="ulrich2015_flanker">Ulrich et al. (2015) Flanker (5,373 试次)</option>
+              <option value="ulrich2015_simon">Ulrich et al. (2015) Simon (5,374 试次)</option>
+              <option value="hedge2018_study1_raw_flanker_10subj">Hedge et al. (2018) Raw Flanker (4,792 试次)</option>
+            </select>
+          </div>
+          <div class="btn-row" style="margin-bottom: 14px;">
+            <button class="btn" id="btnLoadFitted">载入拟合参数</button>
+            <button class="btn btn-primary" id="btnRunBatch">运行群组仿真 (N=1500)</button>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">脉冲与抑制参数</p>
+            <div class="slider-row">
+              <label for="empAmp">脉冲振幅 amp</label>
+              <span class="slider-val" id="valEmpAmp">10.5</span>
+              <input id="empAmp" type="range" min="4" max="32" step="0.5" value="10.5" />
+            </div>
+            <div class="slider-row">
+              <label for="empTau">脉冲时程 tau_ms</label>
+              <span class="slider-val" id="valEmpTau">101</span>
+              <input id="empTau" type="range" min="16" max="180" step="1" value="101" />
+            </div>
+            <div class="slider-row">
+              <label for="empDrift">受控漂移 drift_c</label>
+              <span class="slider-val" id="valEmpDrift">0.54</span>
+              <input id="empDrift" type="range" min="0.25" max="0.85" step="0.01" value="0.54" />
+            </div>
+            <div class="slider-row">
+              <label for="empDriftSd">试次漂移变异 drift_sd</label>
+              <span class="slider-val" id="valEmpDriftSd">0.02</span>
+              <input id="empDriftSd" type="range" min="0" max="0.20" step="0.01" value="0.02" />
+            </div>
+            <div class="slider-row">
+              <label for="empBound">决策边界 boundary</label>
+              <span class="slider-val" id="valEmpBound">62</span>
+              <input id="empBound" type="range" min="36" max="90" step="1" value="62" />
+            </div>
+            <div class="slider-row">
+              <label for="empJitter">起点变异 x0_jitter</label>
+              <span class="slider-val" id="valEmpJitter">27</span>
+              <input id="empJitter" type="range" min="2" max="36" step="1" value="27" />
+            </div>
+            <div class="slider-row">
+              <label for="empRatio">初始抑制比 early_ctrl_ratio</label>
+              <span class="slider-val" id="valEmpRatio">0.64</span>
+              <input id="empRatio" type="range" min="0.4" max="1.0" step="0.02" value="0.64" />
+            </div>
+            <div class="slider-row">
+              <label for="empRamp">抑制爬坡 mask_ramp_ms</label>
+              <span class="slider-val" id="valEmpRamp">55</span>
+              <input id="empRamp" type="range" min="20" max="180" step="5" value="55" />
+            </div>
+            <div class="slider-row">
+              <label for="empTnd">非决策耗时 t_nd_mean</label>
+              <span class="slider-val" id="valEmpTnd">295</span>
+              <input id="empTnd" type="range" min="180" max="360" step="5" value="295" />
+            </div>
+          </div>
+        </aside>
+
+        <main class="stage-stack">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">DMC 加权 RMSE</div>
+              <div class="kpi-value" id="empWeightedRmse">--</div>
+              <div class="kpi-note">Ulrich 1500x CAF 口径</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">RT 分位数 RMSE</div>
+              <div class="kpi-value" id="empRtRmse">--</div>
+              <div class="kpi-note" id="empMeanRt">均值 RT：--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">CAF RMSE</div>
+              <div class="kpi-value" id="empCafRmse">--</div>
+              <div class="kpi-note" id="empErrRate">错试率：--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Delta Plot RMSE</div>
+              <div class="kpi-value" id="empDeltaRmse">--</div>
+              <div class="kpi-note">正向 vs 负向走势校验</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">Delta Plot (ms)</h3>
+              </div>
+              <div class="legend-row">
+                <span><i class="dot-emp"></i>实测真值</span>
+                <span><i class="dot-sim"></i>算子仿真</span>
+              </div>
+              <svg class="chart-svg" id="svgDelta" viewBox="0 0 360 220"></svg>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">不一致条件 CAF (5 档)</h3>
+              </div>
+              <div class="legend-row">
+                <span><i class="dot-emp"></i>实测真值</span>
+                <span><i class="dot-sim"></i>算子仿真</span>
+              </div>
+              <svg class="chart-svg" id="svgCaf" viewBox="0 0 360 220"></svg>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3 class="card-title">不一致 RT 分位数 (ms)</h3>
+              </div>
+              <div class="legend-row">
+                <span><i class="dot-emp"></i>实测真值</span>
+                <span><i class="dot-sim"></i>算子仿真</span>
+              </div>
+              <svg class="chart-svg" id="svgQuant" viewBox="0 0 360 220"></svg>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
