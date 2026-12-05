@@ -65,8 +65,8 @@ python demo.py --directives
 # 运行单元测试
 python -m unittest discover -s tests -v
 
-# 启动本地可视化测试网站 (http://127.0.0.1:8765)
-python web_server.py --port 8765
+# 启动本地可视化测试网站 (http://127.0.0.1:18765)
+python web_server.py --port 18765
 ```
 
 ---

@@ -335,8 +335,9 @@ class ReflexHandler(BaseHTTPRequestHandler):
 def main() -> int:
     parser = argparse.ArgumentParser(description="Reflex Operators Local Testing Website")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=18765)
     args = parser.parse_args()
+    ThreadingHTTPServer.allow_reuse_address = False
     srv = ThreadingHTTPServer((args.host, args.port), ReflexHandler)
     print(f"Reflex Operators Testing Website running at http://{args.host}:{args.port}/", flush=True)
     try:
