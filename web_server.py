@@ -281,7 +281,15 @@ class ReflexHandler(BaseHTTPRequestHandler):
         if not str(target).startswith(str(WEB_DIR.resolve())) or not target.is_file():
             self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
             return
-        ctype, _ = mimetypes.guess_type(str(target))
+        ext_map = {
+            ".html": "text/html",
+            ".css": "text/css",
+            ".js": "application/javascript",
+            ".mjs": "application/javascript",
+            ".json": "application/json",
+            ".svg": "image/svg+xml",
+        }
+        ctype = ext_map.get(target.suffix.lower()) or mimetypes.guess_type(str(target))[0]
         raw = target.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8")

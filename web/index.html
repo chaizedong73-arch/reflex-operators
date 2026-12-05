@@ -3,44 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>情绪反应三维力场 · 环境 × 自我</title>
+  <title>0.5秒反应力场 · 双层张拉雕塑</title>
   <link rel="stylesheet" href="/tokens.css" />
   <link rel="stylesheet" href="/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.min.js"
+      }
+    }
+  </script>
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">
         <h1 class="brand-title">0.5秒反应力场</h1>
-        <span class="brand-sub">两个主体：环境 × 自我 → 中心结果</span>
+        <span class="brand-sub">双层张拉雕塑 · 环境（外笼）× 自我（内笼）→ 中心玻璃核</span>
       </div>
 
       <div class="preset-strip" id="presetStrip"></div>
 
       <div class="tab-bar" role="tablist">
-        <button class="tab-btn is-active" data-tab="cage">3D 力场</button>
+        <button class="tab-btn is-active" data-tab="cage">3D 张拉雕塑</button>
         <button class="tab-btn" data-tab="empirical">论文数据核验</button>
       </div>
     </header>
 
-    <!-- Primary View: 3D Force Cage (Environment vs Self -> Center Result) -->
+    <!-- Primary View: Museum-grade 3D Dual Tensegrity Sculpture -->
     <section class="view-panel is-active" id="tab-cage">
       <div class="cage-layout">
-        <div class="stage-card">
+        <div class="stage-card" id="stageContainer">
           <div class="stage-toolbar">
             <div class="legend-pills">
-              <span class="entity-pill"><i class="dot-env"></i>环境（外部线）</span>
-              <span class="entity-pill"><i class="dot-self"></i>自我（内部线）</span>
-              <span class="entity-pill"><i class="dot-core"></i>中心：最终结果</span>
+              <span class="entity-pill"><i class="dot-env"></i>环境 · 外笼 4 轴</span>
+              <span class="entity-pill"><i class="dot-self"></i>自我 · 内笼 5 轴</span>
+              <span class="entity-pill"><i class="dot-core" id="legendCoreDot"></i>中心 · 最终结果</span>
             </div>
             <div class="stage-actions">
-              <button class="btn-mini" id="btnAutoSpin">自动缓转：开</button>
+              <button class="btn-mini" id="btnToggleLabels">标注：精简</button>
+              <button class="btn-mini" id="btnAutoSpin">缓转：开</button>
               <button class="btn-mini" id="btnResetView">复位视角</button>
-              <button class="btn-mini" id="btnResample">重采一次</button>
+              <button class="btn-mini" id="btnResample">重采</button>
             </div>
           </div>
 
           <canvas id="cageCanvas"></canvas>
+          <div class="stage-labels" id="stageLabels"></div>
 
           <div class="center-verdict-bar">
             <div class="verdict-badge is-mask" id="verdictBadge">压制对撞</div>
@@ -57,7 +66,7 @@
           <div class="card env-card">
             <div class="entity-head">
               <h2 class="entity-title">环境</h2>
-              <span class="entity-tag-env">4 条外部计算线</span>
+              <span class="entity-tag-env">外层 4 轴张拉架</span>
             </div>
             <div id="envSliders"></div>
           </div>
@@ -65,12 +74,12 @@
           <div class="card self-card">
             <div class="entity-head">
               <h2 class="entity-title">自我</h2>
-              <span class="entity-tag-self">5 条内部计算线</span>
+              <span class="entity-tag-self">内层 5 轴星笼</span>
             </div>
             <div id="selfSliders"></div>
           </div>
 
-          <div class="card" style="padding: 12px 14px;">
+          <div class="card prompt-card">
             <button class="prompt-toggle-btn" id="btnTogglePrompt">
               <span>查看给下游 AI 的约束结果</span>
               <span id="promptArrow">展开</span>
@@ -140,6 +149,6 @@
       </div>
     </section>
   </div>
-  <script src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -1,121 +1,146 @@
+import * as THREE from "three";
+import { OrbitControls } from "/vendor/three/OrbitControls.js";
+import { RoomEnvironment } from "/vendor/three/RoomEnvironment.js";
+
 (() => {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
 
-  // Two entities only: Environment (4 lines) + Self (5 lines), forming a 3D lattice around the Center Result.
+  // --- Symmetric Dual Tensegrity Geometry Helpers ---
+  // Outer C4 chiral tensegrity cage (4 Environment struts) + Inner C5 chiral basket (5 Self struts)
+  function buildTensegrityStruts(count, radius, halfHeight, twistDeg, eulerXYZ) {
+    const euler = new THREE.Euler(eulerXYZ[0], eulerXYZ[1], eulerXYZ[2], "XYZ");
+    const q = new THREE.Quaternion().setFromEuler(euler);
+    const twist = (twistDeg * Math.PI) / 180;
+    const struts = [];
+
+    for (let i = 0; i < count; i++) {
+      const a0 = (i / count) * Math.PI * 2;
+      const a1 = a0 + twist;
+      const p0 = new THREE.Vector3(
+        radius * Math.cos(a0),
+        -halfHeight,
+        radius * Math.sin(a0)
+      ).applyQuaternion(q);
+      const p1 = new THREE.Vector3(
+        radius * Math.cos(a1),
+        halfHeight,
+        radius * Math.sin(a1)
+      ).applyQuaternion(q);
+      struts.push({ p0, p1 });
+    }
+
+    // Build triangulated tension cable pairs (top loop, bottom loop, helical tendons)
+    const cables = [];
+    for (let i = 0; i < count; i++) {
+      const next = (i + 1) % count;
+      const prev = (i - 1 + count) % count;
+      cables.push([struts[i].p0, struts[next].p0]);
+      cables.push([struts[i].p1, struts[next].p1]);
+      cables.push([struts[i].p0, struts[next].p1]);
+      cables.push([struts[i].p0, struts[prev].p1]);
+    }
+    return { struts, cables };
+  }
+
+  const ENV_SHELL = buildTensegrityStruts(4, 2.38, 1.54, 114, [0.34, 0.22, -0.26]);
+  const SELF_SHELL = buildTensegrityStruts(5, 1.58, 1.04, 118, [-0.52, -0.35, 0.42]);
+
   const NODES = [
-    // --- Environment (4) ---
+    // --- Environment (4 symmetrical outer tensegrity struts) ---
     {
       key: "cue_match",
       entity: "env",
       label: "线索撞线",
-      low: "无关",
-      high: "直击暗桩",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [-1.15, -0.82, 0.72],
-      p1: [0.92, -0.96, 0.42],
+      p0: ENV_SHELL.struts[0].p0,
+      p1: ENV_SHELL.struts[0].p1,
     },
     {
       key: "prediction_error",
       entity: "env",
       label: "预期外程度",
-      low: "按套路",
-      high: "完全突发",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [-0.95, 0.92, 0.58],
-      p1: [1.08, 0.72, 0.68],
+      p0: ENV_SHELL.struts[1].p0,
+      p1: ENV_SHELL.struts[1].p1,
     },
     {
       key: "social_exposure",
       entity: "env",
       label: "旁人注视压力",
-      low: "无人",
-      high: "众目睽睽",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [0.95, -0.92, -0.45],
-      p1: [0.76, 1.05, 0.25],
+      p0: ENV_SHELL.struts[2].p0,
+      p1: ENV_SHELL.struts[2].p1,
     },
     {
       key: "window_ms",
       entity: "env",
       label: "反应时间余量",
-      low: "80ms",
-      high: "500ms",
       min: 80,
       max: 500,
       step: 10,
       unit: "ms",
-      p0: [-1.05, -0.78, -0.58],
-      p1: [-0.72, 0.98, -0.32],
+      p0: ENV_SHELL.struts[3].p0,
+      p1: ENV_SHELL.struts[3].p1,
     },
 
-    // --- Self (5) ---
+    // --- Self (5 symmetrical inner pentagonal tensegrity struts) ---
     {
       key: "arc_sensitivity",
       entity: "self",
       label: "旧伤条件反射",
-      low: "钝感",
-      high: "一碰就炸",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [-0.88, 0.42, 0.98],
-      p1: [0.68, -0.52, -0.95],
+      p0: SELF_SHELL.struts[0].p0,
+      p1: SELF_SHELL.struts[0].p1,
     },
     {
       key: "carryover_mood",
       entity: "self",
       label: "前序情绪余波",
-      low: "平和",
-      high: "憋火/发慌",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [0.55, 0.96, -0.76],
-      p1: [-0.82, -0.48, 0.88],
+      p0: SELF_SHELL.struts[1].p0,
+      p1: SELF_SHELL.struts[1].p1,
     },
     {
       key: "embodied_skill",
       entity: "self",
       label: "肌肉级硬实力",
-      low: "手无寸铁",
-      high: "稳如老手",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [-0.96, 0.22, -0.82],
-      p1: [0.98, 0.12, -0.72],
+      p0: SELF_SHELL.struts[2].p0,
+      p1: SELF_SHELL.struts[2].p1,
     },
     {
       key: "external_leverage",
       entity: "self",
       label: "身外底牌资源",
-      low: "无退路",
-      high: "暗藏杀招",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [-0.45, -1.04, -0.75],
-      p1: [0.78, -0.62, 0.86],
+      p0: SELF_SHELL.struts[3].p0,
+      p1: SELF_SHELL.struts[3].p1,
     },
     {
       key: "suppression_gain",
       entity: "self",
       label: "面具压制习惯",
-      low: "直给",
-      high: "极强伪装",
       min: 0,
       max: 1,
       step: 0.02,
-      p0: [-0.32, 1.08, -0.25],
-      p1: [1.05, -0.22, 0.62],
+      p0: SELF_SHELL.struts[4].p0,
+      p1: SELF_SHELL.struts[4].p1,
     },
   ];
 
@@ -142,15 +167,12 @@
     empirical: {},
     fitted: {},
 
-    // 3D camera & interaction
-    yaw: 0.42,
-    pitch: 0.24,
     autoSpin: true,
-    draggingMode: null, // 'rotate' | 'bead'
-    dragNodeKey: null,
+    showLabels: true,
     hoverNodeKey: null,
-    lastPointer: { x: 0, y: 0 },
-    projectedNodes: [],
+    dragNodeKey: null,
+    coreMode: "mask", // 'calm' | 'mask' | 'slip'
+    filamentsDirty: true,
     runTimer: null,
   };
 
@@ -188,12 +210,33 @@
     return Math.max(0, Math.min(1, (state.values[node.key] - node.min) / (node.max - node.min)));
   }
 
+  function computePullWeight(node) {
+    const v = nodeNormalized(node);
+    const tr = state.latestTrace;
+    if (!tr) return 0.25 + v * 0.45;
+    if (node.entity === "env") return 0.2 + v * 0.72;
+    if (node.key === "suppression_gain") return 0.2 + tr.collision_intensity * 0.78;
+    if (node.key === "arc_sensitivity") return 0.2 + tr.reflex_peak * 0.75;
+    return 0.18 + v * 0.65;
+  }
+
+  // --- Side Sliders & Active Sync ---
+  function setActiveNode(key) {
+    state.hoverNodeKey = key;
+    document.querySelectorAll(".node-slider").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.key === key);
+    });
+    document.querySelectorAll(".node-tag").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.key === key);
+    });
+  }
+
   function renderSideSliders() {
     const buildHtml = (list) =>
       list
         .map(
           (n) => `
-          <div class="node-slider">
+          <div class="node-slider" data-key="${n.key}">
             <div class="node-slider-head">
               <label for="sl_${n.key}">${esc(n.label)}</label>
               <span class="node-slider-val" id="val_${n.key}">${formatNodeVal(n, state.values[n.key])}</span>
@@ -207,11 +250,17 @@
     $("selfSliders").innerHTML = buildHtml(NODES.filter((n) => n.entity === "self"));
 
     NODES.forEach((n) => {
+      const row = document.querySelector(`.node-slider[data-key="${n.key}"]`);
       const el = $(`sl_${n.key}`);
       el.addEventListener("input", () => {
         state.values[n.key] = Number(el.value);
         $(`val_${n.key}`).textContent = formatNodeVal(n, state.values[n.key]);
+        state.filamentsDirty = true;
         scheduleRun();
+      });
+      row.addEventListener("pointerenter", () => setActiveNode(n.key));
+      row.addEventListener("pointerleave", () => {
+        if (!state.dragNodeKey) setActiveNode(null);
       });
     });
   }
@@ -223,7 +272,10 @@
         el.value = state.values[n.key];
         $(`val_${n.key}`).textContent = formatNodeVal(n, state.values[n.key]);
       }
+      const tagVal = document.querySelector(`.node-tag[data-key="${n.key}"] .node-tag-val`);
+      if (tagVal) tagVal.textContent = formatNodeVal(n, state.values[n.key]);
     });
+    state.filamentsDirty = true;
   }
 
   function renderPresets() {
@@ -287,6 +339,7 @@
       const res = await apiPost("/api/run", buildRunPayload());
       state.latestTrace = res.trace;
       state.latestDirectives = res.directives;
+      state.filamentsDirty = true;
       updateVerdictBar(res.trace, res.directives);
     } catch (err) {
       $("verdictSurface").textContent = `计算错误：${err.message}`;
@@ -300,18 +353,27 @@
 
   function updateVerdictBar(tr, directives) {
     const badge = $("verdictBadge");
+    const coreDot = $("legendCoreDot");
     if (tr.window_ms < 240 || tr.reflex_slip) {
+      state.coreMode = "slip";
       badge.className = "verdict-badge is-slip";
       badge.textContent = tr.window_ms < 240 ? "来不及压制·惊跳直出" : "冲动越界滑脱";
-    } else if (tr.peak_internal_surge >= 0.45 && tr.collision_intensity >= 0.30) {
+      coreDot.style.background = "var(--core-slip)";
+    } else if (tr.peak_internal_surge >= 0.45 && tr.collision_intensity >= 0.3) {
+      state.coreMode = "mask";
       badge.className = "verdict-badge is-mask";
       badge.textContent = "表面压平·内部对撞";
+      coreDot.style.background = "var(--core-mask)";
     } else if (tr.peak_internal_surge >= 0.45) {
+      state.coreMode = "mask";
       badge.className = "verdict-badge is-mask";
       badge.textContent = "明显波澜";
+      coreDot.style.background = "var(--core-mask)";
     } else {
+      state.coreMode = "calm";
       badge.className = "verdict-badge is-calm";
       badge.textContent = "稳态未破防";
+      coreDot.style.background = "var(--core-calm)";
     }
 
     $("verdictSurface").textContent = `外显：${tr.surface_behavior}`;
@@ -325,290 +387,508 @@
     $("outDirectives").textContent = directives || "";
   }
 
-  // --- 3D Projection & Canvas Renderer (matching Image #1 intersecting-line cage + central result) ---
-  function rotate3D(pt, yaw, pitch) {
-    const [x, y, z] = pt;
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const x1 = x * cy - z * sy;
-    const z1 = x * sy + z * cy;
-    const cp = Math.cos(pitch);
-    const sp = Math.sin(pitch);
-    const y2 = y * cp - z1 * sp;
-    const z2 = y * sp + z1 * cp;
-    return [x1, y2, z2];
-  }
-
-  function project(pt3, w, h) {
-    const fov = 3.6;
-    const scale = Math.min(w, h) * 0.34;
-    const zCam = fov - pt3[2];
-    const persp = fov / Math.max(0.8, zCam);
-    return {
-      x: w * 0.5 + pt3[0] * scale * persp,
-      y: h * 0.46 - pt3[1] * scale * persp,
-      z: pt3[2],
-      persp,
-    };
-  }
-
-  function computePullWeight(node) {
-    const v = nodeNormalized(node);
-    const tr = state.latestTrace;
-    if (!tr) return 0.3 + v * 0.4;
-    if (node.entity === "env") return 0.25 + v * 0.65;
-    if (node.key === "suppression_gain") return 0.2 + tr.collision_intensity * 0.75;
-    return 0.2 + v * 0.6;
-  }
-
-  function draw3DCage() {
+  // --- Three.js PBR Museum-Grade Dual Tensegrity Sculpture ---
+  function init3DStage() {
     const canvas = $("cageCanvas");
-    if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(300, rect.width);
-    const h = Math.max(300, rect.height);
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-    }
+    const container = $("stageContainer");
+    const labelsLayer = $("stageLabels");
 
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    if (state.autoSpin && !state.draggingMode && !state.hoverNodeKey) {
-      state.yaw += 0.0028;
-    }
+    const scene = new THREE.Scene();
 
-    const centerProj = project(rotate3D([0, 0, 0], state.yaw, state.pitch), w, h);
+    // Softbox architectural studio reflections without external HDR files
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment(renderer);
+    scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
+    pmrem.dispose();
 
-    // Build depth-sorted draw items for all 9 struts
-    const items = NODES.map((node) => {
-      const t = nodeNormalized(node);
-      const bx = node.p0[0] + t * (node.p1[0] - node.p0[0]);
-      const by = node.p0[1] + t * (node.p1[1] - node.p0[1]);
-      const bz = node.p0[2] + t * (node.p1[2] - node.p0[2]);
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0.3, 1.55, 7.9);
 
-      const r0 = rotate3D(node.p0, state.yaw, state.pitch);
-      const r1 = rotate3D(node.p1, state.yaw, state.pitch);
-      const rb = rotate3D([bx, by, bz], state.yaw, state.pitch);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = false;
+    controls.minDistance = 4.6;
+    controls.maxDistance = 12.5;
+    controls.target.set(0, -0.08, 0);
 
-      const s0 = project(r0, w, h);
-      const s1 = project(r1, w, h);
-      const sb = project(rb, w, h);
+    // Studio key + cool fill + rim lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.48));
 
-      return {
-        node,
-        t,
-        s0,
-        s1,
-        sb,
-        depth: (r0[2] + r1[2]) * 0.5,
-        pull: computePullWeight(node),
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    keyLight.position.set(4.8, 8.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 24;
+    const d = 4.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.52);
+    fillLight.position.set(-6.0, 1.5, -4.5);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xf3e8ff, 0.35);
+    rimLight.position.set(0, -3.5, -5.0);
+    scene.add(rimLight);
+
+    // Subtle gallery pedestal shadow floor + faint architectural ring marks
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.ShadowMaterial({ opacity: 0.06 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -2.85;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const floorRingMat = new THREE.MeshBasicMaterial({
+      color: 0x94a3b8,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+    });
+    [1.45, 2.55].forEach((r) => {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.012, 96), floorRingMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -2.845;
+      scene.add(ring);
+    });
+
+    // Main Sculpture Root
+    const sculpture = new THREE.Group();
+    scene.add(sculpture);
+
+    // Hairline Tensegrity Tension Cables (connecting strut terminals into geometric diamond envelopes)
+    const addTensionCables = (cables, colorHex, opacity) => {
+      const pts = [];
+      cables.forEach(([a, b]) => {
+        pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity,
+      });
+      sculpture.add(new THREE.LineSegments(geo, mat));
+    };
+
+    addTensionCables(ENV_SHELL.cables, 0x94a3b8, 0.32);
+    addTensionCables(SELF_SHELL.cables, 0xa78bfa, 0.24);
+
+    // Center Result Core: Optical PBR Glass Orb + Glowing Sculpted Nucleus + Dual Armillary Gimbal Rings
+    const coreGroup = new THREE.Group();
+    sculpture.add(coreGroup);
+
+    const glassOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.46, 48, 48),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 0.0,
+        roughness: 0.05,
+        transmission: 0.92,
+        thickness: 1.05,
+        ior: 1.48,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        transparent: true,
+        opacity: 1.0,
+      })
+    );
+    glassOrb.castShadow = true;
+    coreGroup.add(glassOrb);
+
+    const nucleusMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
+      metalness: 0.2,
+    });
+    const nucleus = new THREE.Mesh(new THREE.IcosahedronGeometry(0.20, 2), nucleusMat);
+    coreGroup.add(nucleus);
+
+    const coreHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xd97706,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+    });
+    const coreHalo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), coreHaloMat);
+    coreGroup.add(coreHalo);
+
+    const gimbalMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      metalness: 0.82,
+      roughness: 0.22,
+    });
+    const gimbalOuter = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.0045, 12, 96), gimbalMat);
+    gimbalOuter.rotation.set(0.45, 0.2, 0.1);
+    coreGroup.add(gimbalOuter);
+
+    const gimbalInner = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.004, 12, 96), gimbalMat);
+    gimbalInner.rotation.set(-0.6, 0.5, 0.35);
+    coreGroup.add(gimbalInner);
+
+    // Build 9 Interactive Tensegrity Struts + Terminal Rings ○ + Ceramic Beads ● + Curved Filaments
+    const rodMatEnv = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      metalness: 0.7,
+      roughness: 0.26,
+    });
+    const rodMatSelf = new THREE.MeshStandardMaterial({
+      color: 0x475569,
+      metalness: 0.62,
+      roughness: 0.32,
+    });
+    const tipRingMatEnv = new THREE.MeshStandardMaterial({
+      color: 0x2563eb,
+      metalness: 0.45,
+      roughness: 0.3,
+    });
+    const tipRingMatSelf = new THREE.MeshStandardMaterial({
+      color: 0x7c3aed,
+      metalness: 0.45,
+      roughness: 0.3,
+    });
+
+    const tipRingGeo = new THREE.TorusGeometry(0.062, 0.013, 14, 32);
+    const beadGeo = new THREE.SphereGeometry(0.092, 32, 32);
+    const haloRingGeo = new THREE.TorusGeometry(0.135, 0.01, 12, 36);
+    const upVec = new THREE.Vector3(0, 1, 0);
+
+    const nodeRig = {};
+    const interactiveTargets = [];
+    const billboardRings = [];
+
+    labelsLayer.innerHTML = NODES.map(
+      (n) => `
+      <div class="node-tag is-${n.entity}" data-key="${n.key}">
+        <span class="node-tag-dot"></span>
+        <span>${esc(n.label)}</span>
+        <span class="node-tag-val">--</span>
+      </div>`
+    ).join("");
+
+    NODES.forEach((n) => {
+      const isEnv = n.entity === "env";
+      const diff = new THREE.Vector3().subVectors(n.p1, n.p0);
+      const len = diff.length();
+      const mid = new THREE.Vector3().addVectors(n.p0, n.p1).multiplyScalar(0.5);
+      const dir = diff.clone().normalize();
+
+      // Cylindrical metallic strut
+      const rodGeo = new THREE.CylinderGeometry(isEnv ? 0.021 : 0.018, isEnv ? 0.021 : 0.018, len, 20);
+      const rodMat = (isEnv ? rodMatEnv : rodMatSelf).clone();
+      const rod = new THREE.Mesh(rodGeo, rodMat);
+      rod.position.copy(mid);
+      rod.quaternion.setFromUnitVectors(upVec, dir);
+      rod.castShadow = true;
+      rod.userData.nodeKey = n.key;
+      sculpture.add(rod);
+      interactiveTargets.push(rod);
+
+      // Hollow ring terminals ○ at p0 and p1
+      const tipMat = (isEnv ? tipRingMatEnv : tipRingMatSelf).clone();
+      [n.p0, n.p1].forEach((pt) => {
+        const ring = new THREE.Mesh(tipRingGeo, tipMat);
+        ring.position.copy(pt);
+        sculpture.add(ring);
+        billboardRings.push(ring);
+      });
+
+      // Sliding glossy ceramic bead ●
+      const beadMat = new THREE.MeshPhysicalMaterial({
+        color: isEnv ? 0x2563eb : 0x7c3aed,
+        emissive: isEnv ? 0x1d4ed8 : 0x6d28d9,
+        emissiveIntensity: 0.08,
+        metalness: 0.08,
+        roughness: 0.14,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+      });
+      const bead = new THREE.Mesh(beadGeo, beadMat);
+      bead.castShadow = true;
+      bead.userData.nodeKey = n.key;
+      sculpture.add(bead);
+      interactiveTargets.push(bead);
+
+      // Selection halo ring around active bead
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: isEnv ? 0x2563eb : 0x7c3aed,
+        transparent: true,
+        opacity: 0.0,
+      });
+      const halo = new THREE.Mesh(haloRingGeo, haloMat);
+      sculpture.add(halo);
+      billboardRings.push(halo);
+
+      // Luminous tension filament connecting bead ● to center orb (0,0,0)
+      const filamentMat = new THREE.MeshStandardMaterial({
+        color: isEnv ? 0x3b82f6 : 0x8b5cf6,
+        emissive: isEnv ? 0x2563eb : 0x7c3aed,
+        emissiveIntensity: 0.25,
+        transparent: true,
+        opacity: 0.55,
+        roughness: 0.3,
+      });
+      const filamentMesh = new THREE.Mesh(new THREE.BufferGeometry(), filamentMat);
+      sculpture.add(filamentMesh);
+
+      const tagEl = labelsLayer.querySelector(`.node-tag[data-key="${n.key}"]`);
+      tagEl.addEventListener("pointerenter", () => setActiveNode(n.key));
+      tagEl.addEventListener("pointerleave", () => {
+        if (!state.dragNodeKey) setActiveNode(null);
+      });
+
+      nodeRig[n.key] = {
+        node: n,
+        rod,
+        rodMat,
+        bead,
+        beadMat,
+        halo,
+        haloMat,
+        filamentMesh,
+        filamentMat,
+        tagEl,
+        beadPosLocal: new THREE.Vector3(),
       };
     });
 
-    items.sort((a, b) => a.depth - b.depth);
-    state.projectedNodes = items;
+    // Update bead positions & curved 3D tension filaments cleanly
+    function updateBeadsAndFilaments() {
+      NODES.forEach((n) => {
+        const rig = nodeRig[n.key];
+        const norm = nodeNormalized(n);
+        const t = 0.10 + norm * 0.80;
+        rig.beadPosLocal.lerpVectors(n.p0, n.p1, t);
+        rig.bead.position.copy(rig.beadPosLocal);
+        rig.halo.position.copy(rig.beadPosLocal);
 
-    // 1. Draw back-half struts & filaments, then center sphere, then front-half struts
-    let centerDrawn = false;
+        const pull = computePullWeight(n);
+        const radius = 0.004 + pull * 0.0085;
+        const midCtrl = rig.beadPosLocal
+          .clone()
+          .multiplyScalar(0.5)
+          .add(new THREE.Vector3(0, 0.18 * (n.entity === "env" ? 1 : -1), 0));
+        const targetPos = rig.beadPosLocal.clone().normalize().multiplyScalar(0.45);
+        const curve = new THREE.QuadraticBezierCurve3(rig.beadPosLocal, midCtrl, targetPos);
 
-    const drawCenter = () => {
-      const tr = state.latestTrace;
-      const surge = tr ? tr.peak_internal_surge : 0.3;
-      const coll = tr ? tr.collision_intensity : 0.2;
-      const isSlip = tr && (tr.window_ms < 240 || tr.reflex_slip);
-
-      let coreColor = "#0f766e";
-      let coreSoft = "rgba(15, 118, 110, 0.14)";
-      let shortLabel = "稳态";
-      if (isSlip) {
-        coreColor = "#b91c1c";
-        coreSoft = "rgba(185, 28, 28, 0.16)";
-        shortLabel = "惊跳外露";
-      } else if (surge >= 0.45 && coll >= 0.3) {
-        coreColor = "#b45309";
-        coreSoft = "rgba(180, 83, 9, 0.16)";
-        shortLabel = "表面压平·内里对撞";
-      } else if (surge >= 0.45) {
-        coreColor = "#b45309";
-        coreSoft = "rgba(180, 83, 9, 0.14)";
-        shortLabel = "明显波澜";
-      }
-
-      const outerR = 24 + surge * 22;
-      const innerR = 14 + coll * 8;
-
-      ctx.beginPath();
-      ctx.arc(centerProj.x, centerProj.y, outerR, 0, Math.PI * 2);
-      ctx.fillStyle = coreSoft;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(centerProj.x, centerProj.y, innerR, 0, Math.PI * 2);
-      ctx.fillStyle = coreColor;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
-
-      // Center pill caption
-      ctx.font = '700 12px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#111827";
-      ctx.fillText(`最终结果：${shortLabel}`, centerProj.x, centerProj.y - innerR - 10);
-    };
-
-    items.forEach((it) => {
-      if (!centerDrawn && it.depth > 0) {
-        drawCenter();
-        centerDrawn = true;
-      }
-      const { node, s0, s1, sb, pull } = it;
-      const isHover = state.hoverNodeKey === node.key || state.dragNodeKey === node.key;
-      const alpha = Math.max(0.32, Math.min(1, 0.65 + it.depth * 0.25));
-      const color = node.entity === "env" ? "#2563eb" : "#7c3aed";
-
-      // Tension filament from bead -> Center Core
-      ctx.beginPath();
-      ctx.moveTo(sb.x, sb.y);
-      ctx.lineTo(centerProj.x, centerProj.y);
-      ctx.strokeStyle = node.entity === "env" ? `rgba(37, 99, 235, ${0.18 + pull * 0.35})` : `rgba(124, 58, 237, ${0.18 + pull * 0.35})`;
-      ctx.lineWidth = 1 + pull * 1.8;
-      ctx.setLineDash([4, 3]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Crisp main 3D strut line (Image #1 style)
-      ctx.beginPath();
-      ctx.moveTo(s0.x, s0.y);
-      ctx.lineTo(s1.x, s1.y);
-      ctx.strokeStyle = isHover ? color : `rgba(24, 24, 27, ${alpha})`;
-      ctx.lineWidth = isHover ? 3.2 : 2.1 * sb.persp;
-      ctx.lineCap = "round";
-      ctx.stroke();
-
-      // Hollow endpoint circles o --- o (Image #1 style)
-      [s0, s1].forEach((pt) => {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isHover ? 4.5 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = color;
-        ctx.stroke();
+        rig.filamentMesh.geometry.dispose();
+        rig.filamentMesh.geometry = new THREE.TubeGeometry(curve, 18, radius, 8, false);
+        rig.filamentMat.opacity = 0.28 + pull * 0.55;
+        rig.filamentMat.emissiveIntensity = 0.15 + pull * 0.5;
       });
+      state.filamentsDirty = false;
+    }
 
-      // Live sliding bead ●
-      const beadR = (isHover ? 8.5 : 6.8) * Math.max(0.85, sb.persp);
-      ctx.beginPath();
-      ctx.arc(sb.x, sb.y, beadR, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
+    // Raycasting for 3D bead hover & direct dragging along any 3D strut
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const tmpV0 = new THREE.Vector3();
+    const tmpV1 = new THREE.Vector3();
 
-      // Clean readable label near bead/p1
-      ctx.font = `${isHover ? "700" : "600"} 12px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`;
-      ctx.textAlign = "left";
-      ctx.fillStyle = isHover ? color : `rgba(17, 24, 39, ${Math.max(0.58, alpha)})`;
-      ctx.fillText(`${node.label} ${formatNodeVal(node, state.values[node.key])}`, sb.x + beadR + 5, sb.y + 4);
-    });
-
-    if (!centerDrawn) drawCenter();
-
-    requestAnimationFrame(draw3DCage);
-  }
-
-  function setupCanvasInteraction() {
-    const canvas = $("cageCanvas");
-
-    const getPos = (e) => {
+    function projectToScreen(localVec) {
+      const world = localVec.clone().applyMatrix4(sculpture.matrixWorld);
+      world.project(camera);
       const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
+      return {
+        x: (world.x * 0.5 + 0.5) * rect.width,
+        y: (-world.y * 0.5 + 0.5) * rect.height,
+        ndcZ: world.z,
+      };
+    }
 
-    const findHitBead = (pos) => {
-      let best = null;
-      let bestDist = 18;
-      // Iterate reverse depth so front beads win
-      for (let i = state.projectedNodes.length - 1; i >= 0; i--) {
-        const it = state.projectedNodes[i];
-        const dx = pos.x - it.sb.x;
-        const dy = pos.y - it.sb.y;
-        const d = Math.hypot(dx, dy);
-        if (d < bestDist) {
-          bestDist = d;
-          best = it.node;
-        }
-      }
-      return best;
-    };
+    function updatePointerNdc(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
 
     canvas.addEventListener("pointerdown", (e) => {
-      const pos = getPos(e);
-      state.lastPointer = pos;
-      const hit = findHitBead(pos);
-      if (hit) {
-        state.draggingMode = "bead";
-        state.dragNodeKey = hit.key;
-      } else {
-        state.draggingMode = "rotate";
+      updatePointerNdc(e);
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(interactiveTargets, false);
+      if (hits.length > 0) {
+        const key = hits[0].object.userData.nodeKey;
+        if (key) {
+          state.dragNodeKey = key;
+          setActiveNode(key);
+          controls.enabled = false;
+          canvas.setPointerCapture(e.pointerId);
+          canvas.classList.add("is-dragging");
+        }
       }
-      canvas.classList.add("is-dragging");
-      canvas.setPointerCapture(e.pointerId);
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      const pos = getPos(e);
-      if (!state.draggingMode) {
-        const hit = findHitBead(pos);
-        state.hoverNodeKey = hit ? hit.key : null;
-        canvas.classList.toggle("is-bead-hover", Boolean(hit));
-        return;
-      }
-
-      if (state.draggingMode === "rotate") {
-        const dx = pos.x - state.lastPointer.x;
-        const dy = pos.y - state.lastPointer.y;
-        state.yaw += dx * 0.008;
-        state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch + dy * 0.008));
-        state.lastPointer = pos;
-      } else if (state.draggingMode === "bead" && state.dragNodeKey) {
-        const item = state.projectedNodes.find((x) => x.node.key === state.dragNodeKey);
-        if (!item) return;
-        const vx = item.s1.x - item.s0.x;
-        const vy = item.s1.y - item.s0.y;
+      const localXY = updatePointerNdc(e);
+      if (state.dragNodeKey) {
+        const n = NODES.find((x) => x.key === state.dragNodeKey);
+        if (!n) return;
+        sculpture.updateMatrixWorld();
+        const s0 = projectToScreen(n.p0);
+        const s1 = projectToScreen(n.p1);
+        const vx = s1.x - s0.x;
+        const vy = s1.y - s0.y;
         const len2 = vx * vx + vy * vy;
-        if (len2 > 1e-3) {
-          const tRaw = ((pos.x - item.s0.x) * vx + (pos.y - item.s0.y) * vy) / len2;
-          const t = Math.max(0, Math.min(1, tRaw));
-          const n = item.node;
-          const rawVal = n.min + t * (n.max - n.min);
+        if (len2 > 1e-2) {
+          const tRaw = ((localXY.x - s0.x) * vx + (localXY.y - s0.y) * vy) / len2;
+          const tClamped = Math.max(0, Math.min(1, (tRaw - 0.1) / 0.8));
+          const rawVal = n.min + tClamped * (n.max - n.min);
           const stepped = Math.round(rawVal / n.step) * n.step;
           state.values[n.key] = Math.max(n.min, Math.min(n.max, Number(stepped.toFixed(3))));
           syncSlidersFromValues();
           scheduleRun();
         }
+        return;
       }
+
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(interactiveTargets, false);
+      const hitKey = hits.length > 0 ? hits[0].object.userData.nodeKey : null;
+      if (hitKey !== state.hoverNodeKey) {
+        setActiveNode(hitKey);
+      }
+      canvas.classList.toggle("is-bead-hover", Boolean(hitKey));
     });
 
-    const endDrag = () => {
-      state.draggingMode = null;
-      state.dragNodeKey = null;
-      canvas.classList.remove("is-dragging");
+    const releaseDrag = (e) => {
+      if (state.dragNodeKey) {
+        state.dragNodeKey = null;
+        controls.enabled = true;
+        canvas.classList.remove("is-dragging");
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore if not captured
+        }
+      }
     };
-    canvas.addEventListener("pointerup", endDrag);
-    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("pointerup", releaseDrag);
+    canvas.addEventListener("pointercancel", releaseDrag);
+
+    // Resize Observer
+    function resizeRenderer() {
+      const w = container.clientWidth || 720;
+      const h = canvas.clientHeight || 660;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    const ro = new ResizeObserver(resizeRenderer);
+    ro.observe(container);
+    resizeRenderer();
+
+    // Animation loop
+    const clock = new THREE.Clock();
+    const targetCoreColor = new THREE.Color(0xd97706);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (state.autoSpin && !state.dragNodeKey) {
+        sculpture.rotation.y += dt * 0.16;
+      }
+
+      if (state.filamentsDirty) {
+        updateBeadsAndFilaments();
+      }
+
+      // Smoothly update Core Color & Breathing Pulse
+      if (state.coreMode === "slip") targetCoreColor.setHex(0xdc2626);
+      else if (state.coreMode === "calm") targetCoreColor.setHex(0x0d9488);
+      else targetCoreColor.setHex(0xd97706);
+
+      nucleusMat.color.lerp(targetCoreColor, 0.1);
+      nucleusMat.emissive.lerp(targetCoreColor, 0.1);
+      coreHaloMat.color.lerp(targetCoreColor, 0.1);
+
+      const surge = state.latestTrace ? state.latestTrace.peak_internal_surge : 0.45;
+      const pulse = 1.0 + Math.sin(elapsed * (2.2 + surge * 3.5)) * (0.04 + surge * 0.08);
+      nucleus.scale.setScalar(pulse);
+      nucleus.rotation.y += dt * 0.55;
+      coreHalo.scale.setScalar(1.0 + Math.sin(elapsed * 2.0) * 0.07 + surge * 0.18);
+      gimbalOuter.rotation.z += dt * (0.25 + surge * 0.4);
+      gimbalInner.rotation.x -= dt * (0.3 + surge * 0.35);
+
+      controls.update();
+
+      // Billboard hollow ring terminals ○ & active halos cleanly to camera
+      billboardRings.forEach((ring) => {
+        ring.quaternion.copy(sculpture.quaternion).invert().multiply(camera.quaternion);
+      });
+
+      // Highlight hovered/dragged strut + bead
+      NODES.forEach((n) => {
+        const rig = nodeRig[n.key];
+        const active = state.hoverNodeKey === n.key || state.dragNodeKey === n.key;
+        rig.bead.scale.setScalar(active ? 1.24 : 1.0);
+        rig.beadMat.emissiveIntensity = active ? 0.52 : 0.1;
+        rig.haloMat.opacity = active ? 0.85 : 0.0;
+        rig.rodMat.emissive.setHex(active ? (n.entity === "env" ? 0x1d4ed8 : 0x6d28d9) : 0x000000);
+        rig.rodMat.emissiveIntensity = active ? 0.3 : 0.0;
+      });
+
+      renderer.render(scene, camera);
+
+      // Sync crisp HTML micro-pills with depth-aware opacity
+      if (state.showLabels) {
+        sculpture.updateMatrixWorld();
+        const rect = canvas.getBoundingClientRect();
+        NODES.forEach((n) => {
+          const rig = nodeRig[n.key];
+          tmpV0.copy(rig.beadPosLocal).applyMatrix4(sculpture.matrixWorld);
+          tmpV1.copy(tmpV0).project(camera);
+          const sx = (tmpV1.x * 0.5 + 0.5) * rect.width;
+          const sy = (-tmpV1.y * 0.5 + 0.5) * rect.height;
+          const depthFactor = Math.max(0, Math.min(1, 1.0 - (tmpV1.z - 0.72) * 3.5));
+          const active = state.hoverNodeKey === n.key || state.dragNodeKey === n.key;
+          rig.tagEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${(sy - 14).toFixed(1)}px, 0) translate(-50%, -100%)`;
+          rig.tagEl.style.opacity = active ? "1" : (0.38 + depthFactor * 0.56).toFixed(2);
+        });
+      }
+    }
+
+    state.resetCamera = () => {
+      sculpture.rotation.set(0, 0, 0);
+      camera.position.set(0.3, 1.55, 7.9);
+      controls.target.set(0, -0.08, 0);
+      controls.update();
+    };
+
+    updateBeadsAndFilaments();
+    animate();
   }
 
   // --- Secondary Tab: Empirical Validation ---
   function renderEmpSliders() {
     $("empSliders").innerHTML = EMP_SLIDERS.map(
-      ([k, lbl, mn, mx, st, dec]) => `
+      ([k, lbl, mn, mx, st]) => `
       <div class="node-slider">
         <div class="node-slider-head">
           <label for="emp_${k}">${esc(lbl)}</label>
@@ -666,7 +946,7 @@
     const pathFor = (vals) => vals.map((v, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
     const dotsFor = (vals, c) => vals.map((v, i) => `<circle cx="${toX(i).toFixed(1)}" cy="${toY(v).toFixed(1)}" r="4" fill="${c}" stroke="#fff" stroke-width="1.5" />`).join("");
 
-    svg.innerHTML = `${grid}${xTicks}<path d="${pathFor(empVals)}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3" /><path d="${pathFor(simVals)}" fill="none" stroke="#b45309" stroke-width="2.5" />${dotsFor(empVals, "#2563eb")}${dotsFor(simVals, "#b45309")}`;
+    svg.innerHTML = `${grid}${xTicks}<path d="${pathFor(empVals)}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5 3" /><path d="${pathFor(simVals)}" fill="none" stroke="#d97706" stroke-width="2.5" />${dotsFor(empVals, "#2563eb")}${dotsFor(simVals, "#d97706")}`;
   }
 
   async function runEmpiricalBatch() {
@@ -700,13 +980,17 @@
       });
     });
 
+    $("btnToggleLabels").addEventListener("click", () => {
+      state.showLabels = !state.showLabels;
+      $("stageLabels").classList.toggle("is-hidden", !state.showLabels);
+      $("btnToggleLabels").textContent = state.showLabels ? "标注：精简" : "标注：隐藏";
+    });
     $("btnAutoSpin").addEventListener("click", () => {
       state.autoSpin = !state.autoSpin;
-      $("btnAutoSpin").textContent = `自动缓转：${state.autoSpin ? "开" : "关"}`;
+      $("btnAutoSpin").textContent = `缓转：${state.autoSpin ? "开" : "关"}`;
     });
     $("btnResetView").addEventListener("click", () => {
-      state.yaw = 0.42;
-      state.pitch = 0.24;
+      if (state.resetCamera) state.resetCamera();
     });
     $("btnResample").addEventListener("click", () => {
       state.seed = Math.floor(Math.random() * 100000) + 1;
@@ -745,8 +1029,7 @@
     renderSideSliders();
     renderEmpSliders();
     setupUiControls();
-    setupCanvasInteraction();
-    requestAnimationFrame(draw3DCage);
+    init3DStage();
 
     try {
       const boot = await apiGet("/api/bootstrap");

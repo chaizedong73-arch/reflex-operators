@@ -1,33 +1,35 @@
 :root {
-  /* Clean pure-white lab aesthetic matching user's sketch */
-  --bg-canvas: #f7f8fa;
+  /* Light-studio gallery palette */
+  --bg-canvas: #f3f5f8;
+  --bg-stage: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f7fa 62%, #eceff4 100%);
   --bg-surface: #ffffff;
-  --bg-subtle: #f3f4f6;
-  --bg-inset: #eceef2;
-  --bg-code: #111827;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --bg-subtle: #f4f6f9;
+  --bg-inset: #e8ecf2;
+  --bg-code: #0f172a;
 
   /* Text hierarchy */
-  --text-primary: #111827;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --text-inverse: #f9fafb;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #f8fafc;
 
-  /* Hairlines */
-  --border-subtle: #e5e7eb;
-  --border-strong: #d1d5db;
+  /* Hairlines & Studio Borders */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
 
-  /* Two Entities + Center Core signals */
+  /* Two Entities + Center Core */
   --env-color: #2563eb;
-  --env-soft: #eff6ff;
+  --env-soft: rgba(37, 99, 235, 0.10);
   --self-color: #7c3aed;
-  --self-soft: #f5f3ff;
+  --self-soft: rgba(124, 58, 237, 0.10);
 
-  --core-calm: #0f766e;
-  --core-calm-soft: #ecfdf5;
-  --core-mask: #b45309;
-  --core-mask-soft: #fffbeb;
-  --core-slip: #b91c1c;
-  --core-slip-soft: #fef2f2;
+  --core-calm: #0d9488;
+  --core-calm-soft: rgba(13, 148, 136, 0.12);
+  --core-mask: #d97706;
+  --core-mask-soft: rgba(217, 119, 6, 0.12);
+  --core-slip: #dc2626;
+  --core-slip-soft: rgba(220, 38, 38, 0.12);
 
   /* Spacing & Radius */
   --sp-1: 4px;
@@ -36,14 +38,15 @@
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 24px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
 
   --font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
 
-  --shadow-card: 0 1px 3px rgba(17, 24, 39, 0.05), 0 8px 24px rgba(17, 24, 39, 0.04);
-  --ease-ui: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 8px 30px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --ease-ui: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
